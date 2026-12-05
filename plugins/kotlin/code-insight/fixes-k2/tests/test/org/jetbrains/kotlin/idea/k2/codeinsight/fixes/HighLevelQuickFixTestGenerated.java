@@ -494,6 +494,11 @@ public abstract class HighLevelQuickFixTestGenerated extends AbstractHighLevelQu
                 runTest("../../../idea/tests/testData/quickfix/addExclExclCall/operationUnary.kt");
             }
 
+            @TestMetadata("overloadedCall.kt")
+            public void testOverloadedCall() throws Exception {
+                runTest("../../../idea/tests/testData/quickfix/addExclExclCall/overloadedCall.kt");
+            }
+
             @TestMetadata("typealiasCallableReference.kt")
             public void testTypealiasCallableReference() throws Exception {
                 runTest("../../../idea/tests/testData/quickfix/addExclExclCall/typealiasCallableReference.kt");

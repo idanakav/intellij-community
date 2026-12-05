@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtOperationReferenceExpression
 import org.jetbrains.kotlin.psi.KtPsiUtil
 import org.jetbrains.kotlin.psi.KtUnaryExpression
+import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForSelector
 import org.jetbrains.kotlin.psi.psiUtil.unwrapParenthesesLabelsAndAnnotations
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
@@ -49,7 +50,16 @@ object AddExclExclCallFixFactories {
 
     context(session: KaSession)
     private fun getFixForUnsafeCall(psi: PsiElement): List<AddExclExclCallFix> {
-        val (target, hasImplicitReceiver) = when (val unwrapped = psi.unwrapParenthesesLabelsAndAnnotations()) {
+        val unwrapped = psi.unwrapParenthesesLabelsAndAnnotations()
+
+        // K2 reports UNSAFE_CALL on the callee name instead of the whole `foo.bar()` when no overload of `bar` applies.
+        // The receiver is explicit then: `foo.bar()` -> `foo!!.bar()`, not `foo.this!!.bar()`.
+        if (unwrapped is KtNameReferenceExpression) {
+            val selector: KtExpression = (unwrapped.parent as? KtCallExpression)?.takeIf { it.calleeExpression == unwrapped } ?: unwrapped
+            (selector.getQualifiedExpressionForSelector() as? KtDotQualifiedExpression)?.let { return getFixForUnsafeCall(it) }
+        }
+
+        val (target, hasImplicitReceiver) = when (unwrapped) {
             // `foo.bar` -> `foo!!.bar`
             is KtDotQualifiedExpression -> unwrapped.receiverExpression to false
 
