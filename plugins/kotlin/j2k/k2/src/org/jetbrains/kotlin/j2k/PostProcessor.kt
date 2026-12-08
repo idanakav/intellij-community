@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.j2k.PostProcessingTarget.MultipleFilesPostProcessing
 import org.jetbrains.kotlin.j2k.PostProcessingTarget.PieceOfCodePostProcessingTarget
 import org.jetbrains.kotlin.j2k.postProcessings.ConvertToStringTemplateProcessing
 import org.jetbrains.kotlin.j2k.postProcessings.FormatCodeProcessing
+import org.jetbrains.kotlin.j2k.postProcessings.IntroduceStableFieldSnapshotProcessing
 import org.jetbrains.kotlin.j2k.postProcessings.K2ConvertGettersAndSettersToPropertyProcessing
 import org.jetbrains.kotlin.j2k.postProcessings.K2ShortenReferenceProcessing
 import org.jetbrains.kotlin.j2k.postProcessings.MergePropertyWithConstructorParameterProcessing
@@ -177,6 +178,11 @@ private val processings: List<NamedPostProcessingGroup> = listOf(
             // that's why it currently has to be in a separate group: KTIJ-29644
             OptimizeImportsProcessing()
         )
+    ),
+
+    NamedPostProcessingGroup(
+        KotlinJ2kBundle.message("processing.step.snapshotting.stable.fields"),
+        listOf(IntroduceStableFieldSnapshotProcessing())
     ),
 
     NamedPostProcessingGroup(
